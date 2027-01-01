@@ -26,7 +26,7 @@ Primary demo: Find up to 10 Node.js developer jobs in Pune requiring 2–4 years
 | FR15 | Remember user-approved preferences with view/edit/delete controls. | Later |
 | FR16 | Use optional screenshot-based vision fallback when DOM observation is insufficient. | Later |
 | FR17 | Schedule approved, recurring tasks with ownership checks and fresh approval for sensitive actions. | Later |
-| FR18 | Provide configurable LLM providers (Ollama, Groq, OpenRouter), timeouts and bounded fallback. | MVP |
+| FR18 | Use OpenRouter as the primary LLM provider, Groq as configured fallback and Ollama as an optional local provider; apply timeouts and bounded fallback. | MVP |
 | FR19 | Authenticate users; protect task, export, screenshot, approval and event access by owner. | MVP |
 
 ## Non-functional requirements
@@ -41,7 +41,7 @@ Primary demo: Find up to 10 Node.js developer jobs in Pune requiring 2–4 years
 | NFR06 | Record elapsed time, actions, recovery, provider usage and estimated cost when known. |
 | NFR07 | Do not commit secrets, capture passwords/payment details or log sensitive content. Protect stored artifacts and define cleanup/retention. |
 | NFR08 | Maintain modular NestJS/TypeScript code and a small React UI. |
-| NFR09 | Local-first, free-tier-first; use personal resources and configurable providers. |
+| NFR09 | Local development, free-tier-first; use personal resources and configurable providers with OpenRouter as the default. |
 | NFR10 | Automated unit/integration/end-to-end tests, reproducible evaluation and Docker deployment. |
 | NFR11 | Permit only approved HTTP(S) destinations; block localhost/private/link-local/internal networks, unsafe schemes, downloads by default and redirect/subresource bypasses. Test with a controlled fixture exception that cannot be enabled in production. |
 | NFR12 | Respect site access restrictions, rate limits and user authorization; do not solve CAPTCHAs or evade access controls. |
@@ -58,4 +58,4 @@ Primary demo: Find up to 10 Node.js developer jobs in Pune requiring 2–4 years
 - Evaluation reports actual results on a versioned benchmark, including task success, tool accuracy, recovery rate, steps, latency, tokens/cost where available, and unauthorized actions.
 
 ## Scope
-Start with one agent, local development on Apple silicon, Node.js/TypeScript, minimal dependencies and a free/local model. No vector DB, Kafka, Kubernetes or microservices required. Avoid generic desktop control, native mobile apps, CAPTCHA bypass, autonomous financial transactions, and arbitrary JavaScript execution. Multi-agent orchestration is an optional future extension only if justified by evaluation. No guaranteed support for every website or model.
+Start with one agent, local development on Apple silicon, Node.js/TypeScript, minimal dependencies and a free-tier OpenRouter model where suitable. Ollama is optional. No vector DB, Kafka, Kubernetes or microservices required. Avoid generic desktop control, native mobile apps, CAPTCHA bypass, autonomous financial transactions, and arbitrary JavaScript execution. Multi-agent orchestration is an optional future extension only if justified by evaluation. No guaranteed support for every website or model.
