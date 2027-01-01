@@ -2,7 +2,7 @@
 
 ## Decisions
 - Modular monolith in NestJS; API and BullMQ worker may run as separate processes from the same codebase. React + Vite + Tailwind frontend, Socket.io, MongoDB, Redis/BullMQ, LangGraph.js, Playwright and Zod.
-- One stateful agent. Start with a local browser and a configurable Ollama model; Groq/OpenRouter are optional hosted alternatives. Do not assume every model supports reliable tools or vision. Validate provider capability and fallback on supported failures.
+- One stateful agent. Start with a local browser and a configurable OpenRouter model as the primary LLM provider. Groq is the optional fallback for eligible provider failures; Ollama is an optional local mode. Keep model IDs configurable and prioritize free-tier models that pass structured-tool evaluations. Avoid fallback routes that repeat a known failed upstream provider when supported. No automatic paid-tier upgrade. Do not assume every model supports reliable tools or vision. Validate provider capability and fallback on supported failures.
 - MongoDB is the durable source of truth for tasks, results, approvals and checkpoints. Redis is for jobs/events coordination. Browser state and actual external side effects cannot be restored solely from a graph checkpoint.
 - No vector store or multi-agent framework in the MVP; avoid speculative infrastructure.
 
