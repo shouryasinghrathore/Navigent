@@ -1,17 +1,17 @@
 # Navigent — Progress
 
 ## Current state
-- Status: planning complete; implementation not started.
-- Current phase: P01 — Project scaffold and browser foundation.
+- Status: P01 implemented and verified.
+- Next phase: P02 — Browser observation, tools and safety.
 - Repository: shouryasinghrathore/Navigent.
 - Scope: local-first single browser agent, frontend goal input and live execution, safety controls and measurable evaluations.
-- Code, tests, runtime and benchmarks: none yet.
+- Runtime: Node.js 22, NestJS health API and a fixture-only Playwright service.
 
 ## Phase tracker
 
 | Phase | Status |
 |---|---|
-| P01 Scaffold and browser foundation | Not started |
+| P01 Scaffold and browser foundation | Complete |
 | P02 Browser observation, tools and safety | Not started |
 | P03 LLM integration | Not started |
 | P04 Agent loop and recovery | Not started |
@@ -33,10 +33,16 @@
 - Keep phase prompts small and benchmark actual performance.
 
 ## Handoff
-Next: implement P01 from tasks.md. Scaffold backend, configuration, health API and a minimal bounded Playwright lifecycle using a local fixture. Add tests and record results here. Do not scaffold unrelated modules or implement later phases prematurely.
+P01 added validated startup configuration, `GET /health`, and a fixture runner with one active run, bounded observation and isolated Chromium cleanup. Next: implement P02 from tasks.md, including browser tool validation and navigation/egress controls before external navigation.
 
 ## Test and benchmark log
-No implementation checks or benchmark runs yet.
+P01 verified on macOS arm64 with Node.js 22.17.0. Run commands from `backend/`.
+
+- `npm ci --offline --cache /private/tmp/navigent-npm-cache` and `npm run build` passed.
+- `npx --no-install playwright install chromium` and `npm test` passed with `PLAYWRIGHT_BROWSERS_PATH=/private/tmp/navigent-playwright`. All seven tests passed, including loopback HTTP, two real Chromium runs with cleanup, and simulated setup failure, timeout and shutdown. The full suite required loopback and Chromium process access. The default sandbox blocked the HTTP listener.
+- `PORT=0 node dist/main.js` exited with status 1 and reported the invalid configuration key.
+- P01 review restricted Chromium's inherited environment, assigned shutdown signals to Nest and made browser closure dispose the fixture context directly. The build and all seven tests passed again. The real-browser suite left zero new Chromium processes and zero Playwright entries in its dedicated temporary directory.
+- No benchmarks run.
 
 ## Blockers
 None known. Local model, system dependencies and runtime capabilities will be verified during the relevant phases.
