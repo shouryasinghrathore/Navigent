@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import type { BrowserType } from 'playwright';
 import { APP_CONFIG, AppConfig } from '../config';
+import { BrowserSession, FixtureBrowserSession, withDeadline } from './browser-session';
 
 export const BROWSER_ENGINE = Symbol('BROWSER_ENGINE');
 
@@ -13,7 +14,7 @@ export interface FixtureObservation {
 
 @Injectable()
 export class BrowserService implements OnModuleDestroy {
-  private activeRun?: Promise<FixtureObservation>;
+  private activeRun?: Promise<unknown>;
   private shuttingDown = false;
 
   constructor(
@@ -21,13 +22,44 @@ export class BrowserService implements OnModuleDestroy {
     @Inject(BROWSER_ENGINE) private readonly engine: Pick<BrowserType, 'launch'>,
   ) {}
 
-  async observeFixture(): Promise<FixtureObservation> {
+  observeFixture(): Promise<FixtureObservation> {
+    return this.runExclusive(() => this.runFixture());
+  }
+
+  withFixtureSession<T>(work: (session: BrowserSession) => Promise<T>): Promise<T> {
+    return this.runExclusive(async () => {
+      const timeout = this.config.BROWSER_TIMEOUT_MS;
+      const browser = await this.launchBrowser();
+      let cleanup: Promise<void> | undefined;
+      const disposeBrowser = () => cleanup ??= browser.close();
+      let session: FixtureBrowserSession | undefined;
+      try {
+        session = await withDeadline((async () => {
+          const context = await browser.newContext({
+            offline: true,
+            acceptDownloads: false,
+            serviceWorkers: 'block',
+          });
+          const fixtureSession = new FixtureBrowserSession(context, timeout, disposeBrowser);
+          await fixtureSession.initialize();
+          return fixtureSession;
+        })(), timeout);
+        const activeSession = session;
+        return await withDeadline(Promise.resolve().then(() => work(activeSession)), timeout * 4);
+      } finally {
+        await (session ? session.close() : disposeBrowser());
+      }
+    });
+  }
+
+  private async runExclusive<T>(work: () => Promise<T>): Promise<T> {
     if (this.shuttingDown) throw new Error('Browser service is shutting down');
     if (this.activeRun) throw new Error('A fixture run is already active');
 
-    this.activeRun = this.runFixture();
+    const run = Promise.resolve().then(work);
+    this.activeRun = run;
     try {
-      return await this.activeRun;
+      return await run;
     } finally {
       this.activeRun = undefined;
     }
@@ -45,15 +77,7 @@ export class BrowserService implements OnModuleDestroy {
       encoding: 'utf8',
       signal: AbortSignal.timeout(timeout),
     });
-    const { HOME, LANG, PATH, TMPDIR } = process.env;
-    const browser = await this.engine.launch({
-      headless: true,
-      timeout,
-      env: { HOME, LANG, PATH, TMPDIR },
-      handleSIGHUP: false,
-      handleSIGINT: false,
-      handleSIGTERM: false,
-    });
+    const browser = await this.launchBrowser();
     let timer: NodeJS.Timeout | undefined;
 
     try {
@@ -79,5 +103,17 @@ export class BrowserService implements OnModuleDestroy {
       // Closing this dedicated browser disposes its contexts and uses Playwright's process cleanup.
       await browser.close();
     }
+  }
+
+  private launchBrowser() {
+    const { HOME, LANG, PATH, TMPDIR } = process.env;
+    return this.engine.launch({
+      headless: true,
+      timeout: this.config.BROWSER_TIMEOUT_MS,
+      env: { HOME, LANG, PATH, TMPDIR },
+      handleSIGHUP: false,
+      handleSIGINT: false,
+      handleSIGTERM: false,
+    });
   }
 }
