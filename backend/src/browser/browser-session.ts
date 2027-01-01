@@ -1,6 +1,8 @@
 import { randomUUID } from 'node:crypto';
 import { errors, type BrowserContext, type ElementHandle, type Page } from 'playwright';
-import { z } from 'zod';
+import { browserActionSchema, type BrowserAction } from './browser-action';
+
+export { browserActionSchema, type BrowserAction } from './browser-action';
 
 export const FIXTURE_URL = 'https://navigent.test/';
 const SECOND_FIXTURE_URL = 'https://navigent.test/details';
@@ -19,20 +21,6 @@ const FIXTURES = new Map([
   [SECOND_FIXTURE_URL, '<!doctype html><title>Details</title><h1>Details</h1>'],
 ]);
 
-const id = z.string().uuid();
-const url = z.string().max(2048);
-export const browserActionSchema = z.discriminatedUnion('tool', [
-  z.strictObject({ tool: z.literal('navigate'), url }),
-  z.strictObject({ tool: z.literal('observe') }),
-  z.strictObject({ tool: z.literal('click'), elementId: id }),
-  z.strictObject({ tool: z.literal('type'), elementId: id, text: z.string().max(1024) }),
-  z.strictObject({ tool: z.literal('scroll'), direction: z.enum(['up', 'down']) }),
-  z.strictObject({ tool: z.literal('select'), elementId: id, value: z.string().max(256) }),
-  z.strictObject({ tool: z.literal('open_tab'), url }),
-  z.strictObject({ tool: z.literal('switch_tab'), tabId: id }),
-]);
-
-export type BrowserAction = z.infer<typeof browserActionSchema>;
 type FailureCode = 'invalid_input' | 'blocked' | 'stale' | 'timeout' | 'browser_failure' | 'busy' | 'tab_limit';
 interface ElementDescription {
   role: string;

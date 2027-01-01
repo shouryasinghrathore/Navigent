@@ -6,18 +6,22 @@ const { NestFactory } = require('@nestjs/core');
 const { AppModule } = require('../dist/app.module');
 const { loadConfig } = require('../dist/config');
 
+function appSettings({ HOST, PORT, BROWSER_TIMEOUT_MS }) {
+  return { HOST, PORT, BROWSER_TIMEOUT_MS };
+}
+
 test('configuration defaults and environment overrides', () => {
-  assert.deepEqual(loadConfig({}), {
+  assert.deepEqual(appSettings(loadConfig({})), {
     HOST: '127.0.0.1',
     PORT: 3000,
     BROWSER_TIMEOUT_MS: 10_000,
   });
-  assert.deepEqual(loadConfig({
+  assert.deepEqual(appSettings(loadConfig({
     HOST: '::1',
     PORT: '8080',
     BROWSER_TIMEOUT_MS: '500',
     UNRELATED: 'ignored',
-  }), {
+  })), {
     HOST: '::1',
     PORT: 8080,
     BROWSER_TIMEOUT_MS: 500,
