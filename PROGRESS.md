@@ -27,7 +27,7 @@
 ## Decisions
 - TypeScript throughout; NestJS modular monolith + React UI.
 - Playwright + LangGraph.js single-agent workflow.
-- Ollama locally with optional Groq/OpenRouter providers.
+- OpenRouter primary, Groq fallback, Ollama optional local mode. Model IDs are configurable; exact models will be selected during P03.
 - MongoDB durable state; Redis/BullMQ background processing; Socket.io updates.
 - Start with controlled fixtures; add external navigation only when egress and policy enforcement are verified.
 - Keep phase prompts small and benchmark actual performance.
