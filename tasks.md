@@ -6,7 +6,7 @@ Implement one phase at a time. Each phase must build, pass relevant tests and up
 |---|---|---|
 | P01 | Scaffold NestJS/TypeScript; health endpoint, config validation, local Playwright browser module; basic fixture page and bounded browser lifecycle | Build + unit/HTTP tests; open/observe/close fixture browser with no leaks |
 | P02 | DOM/accessibility observation, element IDs, typed browser tools and allowlisted navigation/egress, tab isolation, timeouts | Fixture click/type/scroll/select/tab tests; block unsafe targets and stale references |
-| P03 | LLM provider interface, Ollama + configurable Groq/OpenRouter adapters, Zod action schemas, bounded timeout/fallback, usage counters | Mock provider contract tests; opt-in local model smoke test; reject invalid actions |
+| P03 | LLM provider interface, OpenRouter primary + Groq fallback and optional Ollama adapter, Zod action schemas, bounded timeout/fallback, usage counters | Mock provider contract and fallback tests; opt-in OpenRouter smoke test and optional local model test; reject invalid actions |
 | P04 | Single LangGraph agent loop, plan/observe/act/verify, state, finite budgets and recovery | Complete read-only fixture task dynamically; stop on invalid actions, repeated state, failure and cancellation |
 | P05 | MongoDB task/step persistence, auth and ownership, Redis/BullMQ worker, lifecycle, idempotency, events | API creates task and returns ID; worker completes it; two-user isolation and duplicate/cancel tests |
 | P06 | Human approval, sensitive-action policy, pause/resume/cancel, durable suspension and safety checks | No denied/expired/replayed/unapproved side effects; safe resume revalidates state; adversarial fixture tests |
